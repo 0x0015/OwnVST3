@@ -457,7 +457,8 @@ private:
 
 class Vst3PluginImpl : public FObject {
 public:
-    Vst3PluginImpl() : sampleRate(44100.0), blockSize(512) {
+    Vst3Plugin* parentPlugin = nullptr;
+    Vst3PluginImpl(Vst3Plugin* parent) : parentPlugin(parent), sampleRate(44100.0), blockSize(512) {
         for (auto& id : activeNoteIds)
             id.store(-1, std::memory_order_relaxed);
     }
@@ -1578,7 +1579,7 @@ private:
 };
 
 
-Vst3Plugin::Vst3Plugin() : impl(new Vst3PluginImpl()) {}
+Vst3Plugin::Vst3Plugin() : impl(new Vst3PluginImpl(this)) {}
 Vst3Plugin::~Vst3Plugin() {}
 
 // OwnComponentHandler::performEdit – implemented here because it calls back
@@ -1591,8 +1592,11 @@ Vst3Plugin::~Vst3Plugin() {}
 //      audio thread picks it up before the next process() block.
 Steinberg::tresult PLUGIN_API OwnComponentHandler::performEdit(
         Steinberg::Vst::ParamID id, Steinberg::Vst::ParamValue valueNormalized) {
-    if (pluginImpl)
+    if (pluginImpl){
         pluginImpl->setParameter(static_cast<int>(id), valueNormalized);
+	if(pluginImpl->parentPlugin->onParameterChanged)
+		pluginImpl->parentPlugin->onParameterChanged(static_cast<int>(id));
+    }
     return Steinberg::kResultOk;
 }
 

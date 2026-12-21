@@ -4,6 +4,7 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include <functional>
 
 #include <public.sdk/source/vst/hosting/plugprovider.h>
 #include <public.sdk/source/vst/hosting/module.h>
@@ -78,6 +79,7 @@ public:
     bool getParameterInfo(int index, Vst3Parameter& outParam); // Gets parameter by index (O(1))
     bool setParameter(int paramId, double value); // Sets parameter value
     double getParameter(int paramId);           // Gets parameter value
+    std::function<void(int)> onParameterChanged; // Called when a parameter's value changes
     
     // Initializes the plugin with sample rate and block size
     bool initialize(double sampleRate, int maxBlockSize);
