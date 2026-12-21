@@ -183,7 +183,7 @@ private:
 // Events are queued here and drained at the start of each audio block so that
 // MIDI and audio always reach the plugin in a single process() call (VST3 spec).
 // ---------------------------------------------------------------------------
-static constexpr size_t MIDI_QUEUE_CAPACITY = 256;
+static constexpr size_t MIDI_QUEUE_CAPACITY = 4096;
 
 struct QueuedMidiEvent {
     int32_t noteId;      // Unique per-voice ID for NoteOn/NoteOff pairing; -1 for CC/other
